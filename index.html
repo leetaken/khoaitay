@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Khoai Tới Đây! - Trường TH & THCS Ngô Quyền</title>
+    
+    <!-- Tải Tailwind CSS để hỗ trợ bố cục và tiện ích giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tải thư viện SheetJS (xlsx) để đọc file Excel thực tế -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Font chữ hoạt hình Việt hóa đậm chất dễ thương & hoài niệm -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Thiết lập font chữ và ngăn cuộn trang trên thiết bị di động */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            background-color: #2b2118;
+        }
+
+        .font-display {
+            font-family: 'Baloo 2', cursive;
+        }
+
+        /* Hiệu ứng viền chữ tiêu đề hoạt hình năm 2000 */
+        .title-stroke {
+            color: #FFCA28;
+            text-shadow: 
+                -3px -3px 0 #4E2A14,  
+                 3px -3px 0 #4E2A14,
+                -3px  3px 0 #4E2A14,
+                 3px  3px 0 #4E2A14,
+                 0px  5px 0 #361B0B,
+                 0px  8px 15px rgba(0,0,0,0.45);
+        }
+
+        /* Phong cách bảng gỗ / giấy vintage thập niên 2000 */
+        .vintage-panel {
+            background: linear-gradient(180deg, #F8E8C8 0%, #EAD1A6 100%);
+            border: 4px solid #6D4322;
+            box-shadow: 
+                inset 0 2px 0 rgba(255, 255, 255, 0.7),
+                0 6px 0 #4A2B13,
+                0 10px 20px rgba(0, 0, 0, 0.35);
+            border-radius: 18px;
+        }
+
+        .vintage-header {
+            background: linear-gradient(180deg, #B5743E 0%, #8E5426 100%);
+            border-bottom: 3px solid #593315;
+            color: #FFF8E7;
+            text-shadow: 1px 2px 0 #4A2B13;
+            border-radius: 13px 13px 0 0;
+        }
+
+        /* Nút bấm nổi 3D hoạt hình */
+        .btn-cartoon {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            border: 3px solid #4E2A14;
+            font-family: 'Baloo 2', cursive;
+            cursor: pointer;
+        }
+        .btn-cartoon:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .btn-cartoon:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4E2A14 !important;
+        }
+        .btn-cartoon:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: linear-gradient(180deg, #FF9E2C 0%, #E66A15 100%);
+            box-shadow: 0 5px 0 #4E2A14, 0 8px 15px rgba(0,0,0,0.3);
+            color: #FFFDF7;
+            text-shadow: 1px 2px 0 #6B2D05;
+        }
+
+        .btn-wood {
+            background: linear-gradient(180deg, #C78A52 0%, #9E6332 100%);
+            box-shadow: 0 4px 0 #4E2A14;
+            color: #FFF9EB;
+            text-shadow: 1px 1px 0 #4E2A14;
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #5BB85D 0%, #3E8E41 100%);
+            box-shadow: 0 4px 0 #234D25;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 0 #1E4220;
+        }
+
+        .btn-danger {
+            background: linear-gradient(180deg, #E85D4A 0%, #C0392B 100%);
+            box-shadow: 0 4px 0 #5C1912;
+            color: #FFFFFF;
+        }
+
+        /* Tùy chỉnh thanh cuộn danh sách học sinh */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #DFC394;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #8E5426;
+            border-radius: 10px;
+            border: 2px solid #DFC394;
+        }
+
+        /* Hiệu ứng rung nhẹ khi khoai sắp nổ */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-pulse-slow {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* Đảm bảo Canvas phủ kín không gian chơi */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- Canvas Vẽ Toàn Bộ Sân Trường Vintage 2D, Học Sinh Khoai Tây & Củ Khoai Nóng -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- LỚP GIAO DIỆN ĐIỀU KHIỂN NỔI (UI OVERLAY) -->
+    <div id="uiLayer" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-2 sm:p-4">
+        
+        <!-- PHẦN TRÊN: BẢNG DANH SÁCH BÊN TRÁI + TIÊU ĐỀ & NÚT BẮT ĐẦU Ở GIỮA -->
+        <div class="flex flex-col md:flex-row items-start justify-between w-full gap-2">
+            
+            <!-- Bảng Quản Lý Danh Sách Học Sinh (Bên Trái) -->
+            <div id="controlPanel" class="pointer-events-auto vintage-panel w-full max-w-[270px] sm:max-w-[290px] transition-all duration-300 z-20">
+                <div class="vintage-header px-3 py-1.5 flex items-center justify-between">
+                    <span class="font-display font-bold text-sm sm:text-base tracking-wide flex items-center gap-1.5">
+                        🥔 DANH SÁCH (<span id="studentCount">8</span>)
+                    </span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="clearAllStudents()" title="Xóa tất cả" class="text-xs bg-red-700/80 hover:bg-red-600 text-amber-100 px-2 py-0.5 rounded-md border border-amber-950 font-bold">
+                            Xóa hết
+                        </button>
+                        <button id="togglePanelBtn" onclick="togglePanel()" title="Thu gọn / Mở rộng" class="text-xs bg-amber-950/60 hover:bg-amber-950 text-amber-100 px-2 py-0.5 rounded-md border border-amber-950 font-bold">
+                            ▲
+                        </button>
+                    </div>
+                </div>
+
+                <div id="panelBody" class="p-2.5 space-y-2">
+                    <!-- Danh sách cuộn -->
+                    <div id="studentListContainer" class="bg-[#FFF9EC] border-2 border-[#9E6B3B] rounded-xl h-32 sm:h-44 overflow-y-auto custom-scroll p-1.5 space-y-1 shadow-inner">
+                        <!-- Các mục học sinh sẽ được render bằng JS -->
+                    </div>
+
+                    <!-- Ô nhập tên thủ công -->
+                    <div class="flex gap-1.5">
+                        <input 
+                            type="text" 
+                            id="manualNameInput" 
+                            placeholder="Nhập tên học sinh..." 
+                            maxlength="18"
+                            onkeydown="if(event.key === 'Enter') addManualStudent()"
+                            class="w-full px-2.5 py-1.5 text-sm font-bold text-[#4E2A14] bg-[#FFFDF8] border-2 border-[#8E5426] rounded-xl focus:outline-none focus:border-[#E66A15] placeholder-[#A88463]"
+                        >
+                        <button onclick="addManualStudent()" class="btn-cartoon btn-wood px-3 py-1.5 rounded-xl text-sm font-bold shrink-0">
+                            Thêm
+                        </button>
+                    </div>
+
+                    <!-- Nhập từ file Excel & Tải file mẫu -->
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <label for="excelFileInput" class="col-span-4 btn-cartoon btn-green py-1.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-center">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>NHẬP TỪ EXCEL</span>
+                        </label>
+                        <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelUpload(event)">
+                        
+                        <button onclick="downloadSampleExcel()" title="Tải file Excel mẫu" class="col-span-1 btn-cartoon btn-wood py-1.5 rounded-xl text-xs font-bold flex items-center justify-center">
+                            📥
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiêu đề trò chơi & Nút Bắt Đầu (Ở Giữa Phía Trên) -->
+            <div class="flex flex-col items-center mx-auto md:mx-0 md:absolute md:left-1/2 md:-translate-x-1/2 top-2 sm:top-3 z-10 text-center">
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl tracking-wide title-stroke leading-none select-none">
+                    KHOAI TỚI ĐÂY!
+                </h1>
+                
+                <div class="mt-2 sm:mt-3 flex items-center gap-2.5 pointer-events-auto">
+                    <button id="startBtn" onclick="startGame()" class="btn-cartoon btn-start px-6 sm:px-9 py-2 sm:py-2.5 rounded-full text-xl sm:text-2xl font-extrabold tracking-wider flex items-center gap-2 animate-pulse-slow">
+                        <span id="startBtnText">BẮT ĐẦU</span>
+                        <span id="startBtnIcon">🥔</span>
+                    </button>
+                </div>
+
+                <!-- Thanh trạng thái thời gian / nhịp độ khi đang chuyền khoai -->
+                <div id="statusBadge" class="hidden mt-2 pointer-events-auto bg-[#FFF8E7]/95 border-2 border-[#6D4322] px-4 py-1 rounded-full shadow-md text-xs sm:text-sm font-extrabold text-[#593315]">
+                    🔥 Khoai đang nóng! Chuyền tay nhau nào...
+                </div>
+            </div>
+
+            <!-- Khu vực trống bên phải trên desktop để cân đối bố cục -->
+            <div class="hidden md:block w-[270px]"></div>
+        </div>
+
+        <!-- PHẦN DƯỚI: NÚT ÂM THANH & HƯỚNG DẪN NHANH Ở GÓC MÀN HÌNH -->
+        <div class="flex items-end justify-between w-full z-20">
+            <!-- Nút bật/tắt âm thanh -->
+            <div class="pointer-events-auto flex items-center gap-2">
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Bật/Tắt Âm Thanh" class="btn-cartoon vintage-panel w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-xl sm:text-2xl text-[#593315]">
+                    🔊
+                </button>
+                <button onclick="shufflePositions()" title="Đổi chỗ ngồi các bạn" class="btn-cartoon vintage-panel px-3 h-11 sm:h-12 rounded-full flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#593315]">
+                    <span>🔄</span>
+                    <span class="hidden sm:inline">Đổi chỗ</span>
+                </button>
+            </div>
+
+            <!-- Nhãn gợi ý nhỏ phong cách bảng tin -->
+            <div class="pointer-events-auto hidden sm:flex items-center gap-2 bg-[#FFF8E7]/90 border-2 border-[#6D4322] px-3.5 py-1.5 rounded-full text-xs font-bold text-[#4E2A14] shadow">
+                <span>🏫 Trường TH & THCS Ngô Quyền</span>
+                <span>•</span>
+                <span>Khi khoai tách ra trong tay ai, bạn đó sẽ được gọi tên!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI THÔNG BÁO KẾT QUẢ KHI KHOAI TÁCH RA (MODAL) -->
+    <div id="winnerModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40 flex items-center justify-center p-4">
+        <div class="vintage-panel max-w-md w-full p-5 sm:p-6 text-center relative transform transition-all scale-100">
+            <!-- Huy hiệu trên cùng -->
+            <div class="inline-block bg-[#E66A15] text-white font-display font-extrabold text-sm sm:text-base px-4 py-1 rounded-full border-2 border-[#4E2A14] -mt-9 mb-2 shadow">
+                💥 TÁCH! KHOAI ĐÃ CHÍN RỒI!
+            </div>
+
+            <!-- Vẽ chân dung bạn khoai tây được gọi tên -->
+            <div class="my-2 flex justify-center">
+                <canvas id="winnerAvatarCanvas" width="140" height="140" class="rounded-2xl bg-[#FFF8E7] border-3 border-[#8E5426] shadow-inner"></canvas>
+            </div>
+
+            <p class="text-sm sm:text-base font-bold text-[#6D4322] uppercase tracking-wider mt-2">
+                Xin chúc mừng bạn:
+            </p>
+            <h2 id="winnerNameDisplay" class="font-display font-extrabold text-3xl sm:text-4xl text-[#C0392B] my-1 drop-shadow-sm">
+                LAN
+            </h2>
+            <p class="text-xs sm:text-sm font-semibold text-[#593315] mb-5">
+                Củ khoai đã tách đôi ngay trong tay của bạn! Mời bạn lên bảng hoặc trả lời câu hỏi nhé!
+            </p>
+
+            <!-- Các nút hành động sau khi gọi tên -->
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button onclick="continueWithoutWinner()" class="btn-cartoon btn-danger px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold flex-1">
+                    👋 Tạm nghỉ lượt sau & Chơi tiếp
+                </button>
+                <button onclick="closeWinnerModal()" class="btn-cartoon btn-green px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold flex-1">
+                    🔄 Giữ lại & Chơi tiếp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI THÔNG BÁO NHẸ (THAY THẾ ALERT) -->
+    <div id="toastMessage" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#4E2A14] text-[#FFF8E7] border-2 border-[#FFCA28] px-5 py-2.5 rounded-full shadow-xl font-bold text-sm text-center transition-opacity">
+        Thông báo
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. HỆ THỐNG ÂM THANH VINTAGE 8-BIT / HOẠT HÌNH (WEB AUDIO API)
+         * Không phụ thuộc file âm thanh bên ngoài, chạy mượt mà mọi trình duyệt.
+         * ============================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // Tiếng "bộp" vui tai mỗi khi khoai chuyền từ bạn này sang bạn khác
+            playPassSound(pitchMultiplier = 1) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'triangle';
+                    const baseFreq = 260 * pitchMultiplier;
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.09);
+
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } catch (e) {}
+            }
+
+            // Tiếng "TÁCH!" giòn tan kèm giai điệu gọi tên chiến thắng
+            playCrackAndWin() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+
+                    // 1. Tiếng tách (White noise ngắn + trầm)
+                    const bufferSize = this.ctx.sampleRate * 0.18;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.04));
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const noiseFilter = this.ctx.createBiquadFilter();
+                    noiseFilter.type = 'bandpass';
+                    noiseFilter.frequency.value = 900;
+
+                    const noiseGain = this.ctx.createGain();
+                    noiseGain.gain.setValueAtTime(0.45, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+
+                    noise.connect(noiseFilter);
+                    noiseFilter.connect(noiseGain);
+                    noiseGain.connect(this.ctx.destination);
+                    noise.start(now);
+
+                    // 2. Giai điệu kèn hoạt hình vui nhộn (Đồ - Mi - Sol - Đố)
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'square';
+                        const startTime = now + 0.12 + idx * 0.1;
+                        const duration = idx === 3 ? 0.45 : 0.12;
+
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        gain.gain.setValueAtTime(0.12, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + duration + 0.02);
+                    });
+                } catch (e) {}
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } catch (e) {}
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * ============================================================================
+         * 2. DỮ LIỆU HỌC SINH & BẢNG MÀU CỦ KHOAI TÂY ĐA DẠNG
+         * ============================================================================
+         */
+        // Các tông màu củ khoai tây tự nhiên & dễ thương khác nhau cho từng học sinh
+        const POTATO_PALETTES = [
+            { body: '#D99B52', shadow: '#B57834', highlight: '#EFC083', spot: '#9E6224' }, // Khoai vàng mật
+            { body: '#C86D51', shadow: '#9E4D35', highlight: '#E5937A', spot: '#823A24' }, // Khoai đỏ hồng
+            { body: '#E5B85C', shadow: '#BD913B', highlight: '#F7D68B', spot: '#9C7325' }, // Khoai bơ sáng
+            { body: '#A67249', shadow: '#7D512F', highlight: '#C7966F', spot: '#633D20' }, // Khoai nâu đất
+            { body: '#D4846A', shadow: '#A85F48', highlight: '#EDAA93', spot: '#874531' }, // Khoai đào ấm
+            { body: '#C49A45', shadow: '#99742B', highlight: '#E3BE6F', spot: '#7A591B' }, // Khoai nghệ
+            { body: '#B57B5E', shadow: '#8C583E', highlight: '#D6A187', spot: '#6E402A' }, // Khoai quế
+            { body: '#DF9F42', shadow: '#B37927', highlight: '#F5C273', spot: '#8F5D17' }  // Khoai cam nắng
+        ];
+
+        // Phụ kiện học sinh Việt Nam năm 2000 (khăn quàng đỏ, mũ ca-lô, nơ, mũ tai bèo...)
+        const ACCESSORIES = ['scarf', 'cap', 'bow', 'sunhat', 'scarf_cap', 'hairpin', 'glasses', 'scarf'];
+
+        // Danh sách mặc định ban đầu giống minh họa
+        let students = [
+            { id: 1, name: 'Minh', colorIdx: 0, accIdx: 0, shapeSeed: 0.1 },
+            { id: 2, name: 'Lan', colorIdx: 1, accIdx: 5, shapeSeed: 0.4 },
+            { id: 3, name: 'Nam', colorIdx: 2, accIdx: 1, shapeSeed: 0.7 },
+            { id: 4, name: 'An', colorIdx: 3, accIdx: 4, shapeSeed: 0.2 },
+            { id: 5, name: 'Vinh', colorIdx: 4, accIdx: 6, shapeSeed: 0.8 },
+            { id: 6, name: 'Hoa', colorIdx: 5, accIdx: 2, shapeSeed: 0.5 },
+            { id: 7, name: 'Bình', colorIdx: 6, accIdx: 3, shapeSeed: 0.3 },
+            { id: 8, name: 'Vy', colorIdx: 7, accIdx: 7, shapeSeed: 0.9 }
+        ];
+
+        let nextStudentId = 9;
+        let selectedWinnerId = null;
+
+        /**
+         * ============================================================================
+         * 3. TRẠNG THÁI TRÒ CHƠI & HIỆU ỨNG CHUYỀN KHOAI
+         * ============================================================================
+         */
+        const gameState = {
+            status: 'IDLE', // 'IDLE' | 'PASSING' | 'CRACKED'
+            currentHolderIdx: 0,
+            nextHolderIdx: 0,
+            passProgress: 0,        // 0 -> 1 khi khoai đang bay từ bạn A sang bạn B
+            passDuration: 0.35,     // Thời gian bay mỗi lượt (giây)
+            totalPassesTarget: 0,   // Tổng số lần chuyền ngẫu nhiên trước khi tách
+            passesCompleted: 0,
+            potatoAngle: 0,
+            crackProgress: 0,       // 0 -> 1 hiệu ứng tách đôi củ khoai
+            particles: [],          // Hạt vụn khoai, ánh sáng, pháo giấy
+            clouds: [
+                { x: 0.12, y: 0.14, scale: 1.0, speed: 0.004 },
+                { x: 0.48, y: 0.10, scale: 0.85, speed: 0.003 },
+                { x: 0.82, y: 0.16, scale: 1.1, speed: 0.0035 }
+            ],
+            flagWave: 0,
+            animTime: 0
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /**
+         * ============================================================================
+         * 4. VẼ BỐI CẢNH SÂN TRƯỜNG 2D VINTAGE NĂM 2000 (TRƯỜNG TH & THCS NGÔ QUYỀN)
+         * Tái hiện chi tiết dãy lớp học mái ngói đỏ, đồng hồ, cột cờ Tổ quốc,
+         * cây bàng giữa sân có ghế gỗ bao quanh, căng-tin và cây phượng đỏ.
+         * ============================================================================
+         */
+        function drawVintageSchoolBackground(ctx, w, h, time) {
+            ctx.save();
+
+            // 1. Bầu trời xanh ngắt mùa hè năm 2000 với ánh nắng ấm góc trái
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+            skyGrad.addColorStop(0, '#5BB4E5');
+            skyGrad.addColorStop(0.65, '#A7DBF2');
+            skyGrad.addColorStop(1, '#F3E7C9');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h * 0.65);
+
+            // Ánh nắng ấm góc trên trái
+            const sunGrad = ctx.createRadialGradient(w * 0.08, h * 0.08, 10, w * 0.08, h * 0.08, w * 0.35);
+            sunGrad.addColorStop(0, 'rgba(255, 250, 224, 0.75)');
+            sunGrad.addColorStop(1, 'rgba(255, 250, 224, 0)');
+            ctx.fillStyle = sunGrad;
+            ctx.fillRect(0, 0, w * 0.5, h * 0.5);
+
+            // Mây bồng bềnh trôi nhẹ
+            gameState.clouds.forEach(c => {
+                c.x += c.speed * 0.016;
+                if (c.x > 1.15) c.x = -0.15;
+                drawCartoonCloud(ctx, c.x * w, c.y * h, c.scale * (w / 1200));
+            });
+
+            // 2. Nền sân trường xi măng cũ kỹ & khoảng sân đất bên trái
+            const yardTop = h * 0.56;
+            const yardGrad = ctx.createLinearGradient(0, yardTop, 0, h);
+            yardGrad.addColorStop(0, '#9E998E');
+            yardGrad.addColorStop(0.4, '#ABA599');
+            yardGrad.addColorStop(1, '#8C867B');
+            ctx.fillStyle = yardGrad;
+            ctx.fillRect(0, yardTop, w, h - yardTop);
+
+            // Vệt đất cát bên trái sân (khu vực xà đơn)
+            ctx.fillStyle = '#C9A87C';
+            ctx.beginPath();
+            ctx.ellipse(w * 0.14, h * 0.64, w * 0.13, h * 0.035, -0.05, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Các vết nứt & bóng đổ nhẹ trên sân xi măng cho có chiều sâu vintage
+            ctx.strokeStyle = 'rgba(75, 68, 58, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.25, h * 0.85);
+            ctx.lineTo(w * 0.38, h * 0.88);
+            ctx.lineTo(w * 0.45, h * 0.86);
+            ctx.moveTo(w * 0.68, h * 0.78);
+            ctx.lineTo(w * 0.82, h * 0.81);
+            ctx.stroke();
+
+            // 3. Hàng rào tường vàng & khu nhà dân xa xa bên trái
+            ctx.fillStyle = '#D9C298';
+            ctx.strokeStyle = '#6E583C';
+            ctx.lineWidth = 2;
+            ctx.fillRect(0, h * 0.49, w * 0.42, h * 0.09);
+            ctx.strokeRect(0, h * 0.49, w * 0.42, h * 0.09);
+
+            // Lùm cây xanh phía sau tường
+            drawTreeCluster(ctx, w * 0.05, h * 0.42, w * 0.08, '#7BA85B');
+            drawTreeCluster(ctx, w * 0.37, h * 0.42, w * 0.09, '#6C9A4E');
+
+            // 4. Quán Căng-tin nhỏ xinh đặc trưng năm 2000
+            const ctX = w * 0.27;
+            const ctY = h * 0.47;
+            const ctW = Math.max(70, w * 0.085);
+            const ctH = Math.max(55, h * 0.105);
+            
+            // Thân căng-tin
+            ctx.fillStyle = '#DED8C8';
+            ctx.strokeStyle = '#594A38';
+            ctx.lineWidth = 2;
+            ctx.fillRect(ctX, ctY, ctW, ctH);
+            ctx.strokeRect(ctX, ctY, ctW, ctH);
+
+            // Quầy bán hàng
+            ctx.fillStyle = '#57534E';
+            ctx.fillRect(ctX + ctW * 0.12, ctY + ctH * 0.42, ctW * 0.76, ctH * 0.28);
+
+            // Mái hiên căng-tin
+            ctx.fillStyle = '#C98A5B';
+            ctx.beginPath();
+            ctx.moveTo(ctX - 6, ctY + ctH * 0.32);
+            ctx.lineTo(ctX + ctW + 6, ctY + ctH * 0.32);
+            ctx.lineTo(ctX + ctW, ctY + ctH * 0.12);
+            ctx.lineTo(ctX, ctY + ctH * 0.12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Biển hiệu "Căng-tin"
+            ctx.fillStyle = '#F7DFAC';
+            ctx.fillRect(ctX + 4, ctY + 2, ctW - 8, ctH * 0.22);
+            ctx.strokeRect(ctX + 4, ctY + 2, ctW - 8, ctH * 0.22);
+            ctx.fillStyle = '#7A3E1D';
+            ctx.font = `bold ${Math.max(10, Math.floor(ctW * 0.16))}px "Nunito", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Căng-tin', ctX + ctW / 2, ctY + ctH * 0.17);
+
+            // 5. DÃY NHÀ LỚP HỌC 2 TẦNG "TRƯỜNG TH & THCS NGÔ QUYỀN" (Bên Phải & Giữa)
+            drawSchoolBuilding(ctx, w, h);
+
+            // 6. Cột cờ Tổ quốc sừng sững bên trái sân
+            drawFlagPole(ctx, w * 0.27, h * 0.76, h * 0.56, time);
+
+            // 7. Cây bàng cổ thụ & băng ghế gỗ vòng tròn ở trung tâm sân trường
+            drawCentralBanyanTree(ctx, w * 0.49, h * 0.67, Math.min(w, h));
+
+            // 8. Hai cây phượng vĩ nở hoa đỏ cam hai bên góc sân
+            drawFlamboyantTree(ctx, w * 0.04, h * 0.62, Math.min(w, h) * 0.16, false);
+            drawFlamboyantTree(ctx, w * 0.96, h * 0.64, Math.min(w, h) * 0.17, true);
+
+            ctx.restore();
+        }
+
+        function drawCartoonCloud(ctx, x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(255, 252, 240, 0.85)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.arc(25, -8, 34, 0, Math.PI * 2);
+            ctx.arc(55, 0, 26, 0, Math.PI * 2);
+            ctx.arc(28, 10, 26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawTreeCluster(ctx, x, y, r, color) {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#4B6936';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.arc(x - r * 0.6, y + r * 0.2, r * 0.75, 0, Math.PI * 2);
+            ctx.arc(x + r * 0.6, y + r * 0.2, r * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawSchoolBuilding(ctx, w, h) {
+            const bLeft = w * 0.42;
+            const bRight = w * 1.02;
+            const bWidth = bRight - bLeft;
+            const bTop = h * 0.23;
+            const bBottom = h * 0.62;
+            const bHeight = bBottom - bTop;
+
+            ctx.strokeStyle = '#5C4328';
+            ctx.lineWidth = 2;
+
+            // Mái ngói đỏ cam đặc trưng
+            ctx.fillStyle = '#D96B43';
+            ctx.beginPath();
+            ctx.moveTo(bLeft - 15, bTop + 15);
+            ctx.lineTo(bLeft + 25, bTop - 25);
+            ctx.lineTo(bRight, bTop - 45);
+            ctx.lineTo(bRight, bTop + 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tường vàng kem cổ điển
+            ctx.fillStyle = '#EAD2A8';
+            ctx.fillRect(bLeft, bTop + 10, bWidth, bHeight - 10);
+            ctx.strokeRect(bLeft, bTop + 10, bWidth, bHeight - 10);
+
+            // Hành lang tầng 2 & tầng 1
+            const floor2Y = bTop + bHeight * 0.48;
+            ctx.fillStyle = '#C9AE82';
+            ctx.fillRect(bLeft, floor2Y, bWidth, 10);
+            ctx.strokeRect(bLeft, floor2Y, bWidth, 10);
+
+            // Các cột hành lang & cửa lớp học xanh cổ vịt năm 2000
+            const numBays = 6;
+            const bayW = bWidth / numBays;
+            for (let i = 0; i < numBays; i++) {
+                const bx = bLeft + i * bayW;
+                // Cửa sổ / cửa lớp tầng 2
+                ctx.fillStyle = '#6A949E';
+                ctx.fillRect(bx + bayW * 0.22, bTop + 26, bayW * 0.55, bHeight * 0.28);
+                ctx.strokeRect(bx + bayW * 0.22, bTop + 26, bayW * 0.55, bHeight * 0.28);
+
+                // Lan can tầng 2
+                ctx.strokeStyle = '#7A5B3A';
+                ctx.strokeRect(bx + 4, floor2Y - 22, bayW - 8, 22);
+
+                // Cửa lớp tầng 1
+                ctx.fillStyle = '#6A949E';
+                ctx.fillRect(bx + bayW * 0.22, floor2Y + 22, bayW * 0.55, bHeight * 0.34);
+                ctx.strokeRect(bx + bayW * 0.22, floor2Y + 22, bayW * 0.55, bHeight * 0.34);
+
+                // Cột trụ đứng
+                ctx.fillStyle = '#DFC498';
+                ctx.fillRect(bx, bTop + 12, 10, bHeight - 12);
+                ctx.strokeRect(bx, bTop + 12, 10, bHeight - 12);
+            }
+
+            // Khối tháp đồng hồ ở giữa tòa nhà
+            const towerW = Math.max(120, w * 0.13);
+            const towerX = w * 0.68 - towerW / 2;
+            const towerTop = h * 0.09;
+            const towerH = bBottom - towerTop + 12;
+
+            // Mái chóp tháp đồng hồ
+            ctx.fillStyle = '#C95A38';
+            ctx.beginPath();
+            ctx.moveTo(towerX - 12, towerTop + 15);
+            ctx.lineTo(towerX + towerW / 2, towerTop - 32);
+            ctx.lineTo(towerX + towerW + 12, towerTop + 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Thân tháp
+            ctx.fillStyle = '#E5C99B';
+            ctx.fillRect(towerX, towerTop + 15, towerW, towerH - 15);
+            ctx.strokeRect(towerX, towerTop + 15, towerW, towerH - 15);
+
+            // Mặt đồng hồ tròn cổ điển
+            const clockR = Math.min(26, towerW * 0.22);
+            const clockX = towerX + towerW / 2;
+            const clockY = towerTop + 18 + clockR * 1.3;
+            ctx.fillStyle = '#FFFDF5';
+            ctx.strokeStyle = '#593315';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(clockX, clockY, clockR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Kim đồng hồ chỉ 9 giờ sáng (giờ ra chơi)
+            ctx.beginPath();
+            ctx.moveTo(clockX, clockY);
+            ctx.lineTo(clockX, clockY - clockR * 0.65);
+            ctx.moveTo(clockX, clockY);
+            ctx.lineTo(clockX + clockR * 0.5, clockY);
+            ctx.stroke();
+
+            // BẢNG TÊN TRƯỜNG MÀU XANH DƯƠNG: "TRƯỜNG TH & THCS NGÔ QUYỀN"
+            const signW = Math.max(195, towerW * 1.48);
+            const signH = Math.max(26, h * 0.042);
+            const signX = clockX - signW / 2;
+            const signY = clockY + clockR + 10;
+
+            ctx.fillStyle = '#2B6CB0';
+            ctx.strokeStyle = '#1A365D';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, signX, signY, signW, signH, 5, true, true);
+
+            ctx.fillStyle = '#FFFDF7';
+            ctx.font = `800 ${Math.max(11, Math.floor(signH * 0.46))}px "Nunito", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('TRƯỜNG TH & THCS NGÔ QUYỀN', clockX, signY + signH / 2 + 1);
+
+            // Khung kính ô vuông lớn dưới biển tên trường
+            const winX = towerX + towerW * 0.18;
+            const winY = signY + signH + 8;
+            const winW = towerW * 0.64;
+            const winH = h * 0.14;
+            ctx.fillStyle = '#9AD0EC';
+            ctx.strokeStyle = '#4A3520';
+            ctx.lineWidth = 2;
+            ctx.fillRect(winX, winY, winW, winH);
+            ctx.strokeRect(winX, winY, winW, winH);
+
+            // Chia ô kính
+            ctx.beginPath();
+            for (let r = 1; r < 4; r++) {
+                ctx.moveTo(winX, winY + (winH / 4) * r);
+                ctx.lineTo(winX + winW, winY + (winH / 4) * r);
+            }
+            for (let c = 1; c < 4; c++) {
+                ctx.moveTo(winX + (winW / 4) * c, winY);
+                ctx.lineTo(winX + (winW / 4) * c, winY + winH);
+            }
+            ctx.stroke();
+
+            // Sảnh chính & Bậc tam cấp
+            const porchW = towerW * 1.15;
+            const porchX = clockX - porchW / 2;
+            const porchY = winY + winH + 4;
+            ctx.fillStyle = '#C95A38';
+            ctx.beginPath();
+            ctx.moveTo(porchX - 8, porchY + 14);
+            ctx.lineTo(porchX, porchY);
+            ctx.lineTo(porchX + porchW, porchY);
+            ctx.lineTo(porchX + porchW + 8, porchY + 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Bậc tam cấp
+            ctx.fillStyle = '#E6DEC8';
+            ctx.fillRect(porchX - 12, bBottom, porchW + 24, 14);
+            ctx.strokeRect(porchX - 12, bBottom, porchW + 24, 14);
+
+            // Băng rôn khẩu hiệu đỏ trang trí hành lang
+            ctx.fillStyle = '#C53030';
+            ctx.fillRect(w * 0.84, floor2Y + 8, w * 0.11, 22);
+            ctx.strokeRect(w * 0.84, floor2Y + 8, w * 0.11, 22);
+            ctx.fillStyle = '#FEFCBF';
+            ctx.font = 'bold 9px "Nunito", sans-serif';
+            ctx.fillText('THI ĐUA DẠY TỐT - HỌC TỐT', w * 0.895, floor2Y + 19);
+        }
+
+        function drawFlagPole(ctx, x, baseY, poleHeight, time) {
+            ctx.save();
+            // Bóng đổ cột cờ
+            ctx.fillStyle = 'rgba(50, 45, 38, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(x + 45, baseY + 6, 55, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bệ tam cấp cột cờ
+            ctx.fillStyle = '#D6D1C4';
+            ctx.strokeStyle = '#595347';
+            ctx.lineWidth = 2;
+            ctx.fillRect(x - 36, baseY - 8, 72, 14);
+            ctx.strokeRect(x - 36, baseY - 8, 72, 14);
+            ctx.fillRect(x - 26, baseY - 18, 52, 10);
+            ctx.strokeRect(x - 26, baseY - 18, 52, 10);
+
+            // Thân cột cờ inox
+            const topY = baseY - poleHeight;
+            ctx.strokeStyle = '#718096';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(x, baseY - 18);
+            ctx.lineTo(x, topY);
+            ctx.stroke();
+
+            // Lá cờ đỏ sao vàng tung bay trong gió
+            const flagW = 58;
+            const flagH = 38;
+            const wave = Math.sin(time * 3.5) * 4;
+
+            ctx.fillStyle = '#E53E3E';
+            ctx.strokeStyle = '#9B2C2C';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 2, topY + 6);
+            ctx.quadraticCurveTo(x + flagW * 0.5, topY + 6 + wave, x + flagW, topY + 9 - wave * 0.5);
+            ctx.lineTo(x + flagW, topY + 9 + flagH - wave * 0.5);
+            ctx.quadraticCurveTo(x + flagW * 0.5, topY + 6 + flagH + wave, x + 2, topY + 6 + flagH);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Ngôi sao vàng 5 cánh
+            drawStar(ctx, x + flagW * 0.48, topY + 6 + flagH * 0.5 + wave * 0.4, 5, 11, 4.5, '#F6E05E');
+
+            ctx.restore();
+        }
+
+        function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius, color) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        function drawCentralBanyanTree(ctx, x, y, scaleRef) {
+            ctx.save();
+            const scale = Math.max(0.65, scaleRef / 800);
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Bóng râm tán cây bàng dưới sân
+            ctx.fillStyle = 'rgba(55, 50, 42, 0.26)';
+            ctx.beginPath();
+            ctx.ellipse(15, 25, 145, 42, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ghế gỗ vòng quanh gốc cây
+            ctx.fillStyle = '#C98A52';
+            ctx.strokeStyle = '#593315';
+            ctx.lineWidth = 2.5;
+            // Bệ gạch bên trong
+            ctx.fillStyle = '#B89B78';
+            ctx.fillRect(-45, -12, 90, 28);
+            ctx.strokeRect(-45, -12, 90, 28);
+
+            // Mặt ghế gỗ bên trái & phải
+            ctx.fillStyle = '#D4955A';
+            ctx.beginPath();
+            ctx.moveTo(-62, 12);
+            ctx.lineTo(-4, 18);
+            ctx.lineTo(-4, 30);
+            ctx.lineTo(-62, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(62, 12);
+            ctx.lineTo(4, 18);
+            ctx.lineTo(4, 30);
+            ctx.lineTo(62, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Thân cây bàng xù xì
+            ctx.fillStyle = '#8C6239';
+            ctx.strokeStyle = '#4A3018';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-26, 8);
+            ctx.quadraticCurveTo(-18, -50, -35, -95);
+            ctx.lineTo(35, -95);
+            ctx.quadraticCurveTo(18, -50, 26, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Rễ phụ buông rủ đặc trưng cây bàng/đa sân trường
+            ctx.strokeStyle = '#734E2B';
+            ctx.lineWidth = 2;
+            [-68, -55, 58, 72].forEach((rx, idx) => {
+                ctx.beginPath();
+                ctx.moveTo(rx, -90);
+                ctx.quadraticCurveTo(rx + (idx % 2 === 0 ? 5 : -5), -45, rx, -15 - (idx % 2) * 15);
+                ctx.stroke();
+            });
+
+            // Tán lá xanh mướt nhiều tầng
+            const foliage = [
+                { cx: 0, cy: -145, r: 78, col: '#699E46' },
+                { cx: -65, cy: -120, r: 62, col: '#5B8C3B' },
+                { cx: 65, cy: -120, r: 62, col: '#5B8C3B' },
+                { cx: -35, cy: -165, r: 58, col: '#7EB356' },
+                { cx: 35, cy: -165, r: 58, col: '#7EB356' },
+                { cx: 0, cy: -115, r: 65, col: '#75A84F' }
+            ];
+            foliage.forEach(f => {
+                ctx.fillStyle = f.col;
+                ctx.strokeStyle = '#3E5E27';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(f.cx, f.cy, f.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        function drawFlamboyantTree(ctx, x, y, size, flip) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (flip) ctx.scale(-1, 1);
+
+            // Bồn cây gạch đỏ
+            ctx.fillStyle = '#B86B4B';
+            ctx.strokeStyle = '#593315';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 15, size * 0.45, size * 0.14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thân cây
+            ctx.fillStyle = '#7D5636';
+            ctx.beginPath();
+            ctx.moveTo(-12, 12);
+            ctx.lineTo(-6, -size * 0.7);
+            ctx.lineTo(14, -size * 0.7);
+            ctx.lineTo(12, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tán lá xanh & chùm hoa phượng đỏ rực mùa hè
+            ctx.fillStyle = '#6B9E48';
+            ctx.strokeStyle = '#3E5E27';
+            ctx.beginPath();
+            ctx.arc(10, -size * 0.85, size * 0.65, 0, Math.PI * 2);
+            ctx.arc(45, -size * 0.65, size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Đốm hoa phượng đỏ cam
+            const flowers = [
+                { fx: -15, fy: -size * 0.95 }, { fx: 15, fy: -size * 1.1 },
+                { fx: 42, fy: -size * 0.85 }, { fx: 58, fy: -size * 0.6 },
+                { fx: 5, fy: -size * 0.75 }, { fx: 30, fy: -size * 0.68 }
+            ];
+            ctx.fillStyle = '#E85D2A';
+            flowers.forEach(fl => {
+                ctx.beginPath();
+                ctx.arc(fl.fx, fl.fy, 11, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 5. TÍNH TOÁN VỊ TRÍ ĐỨNG VÒNG TRÒN TRÊN SÂN & VẼ NHÂN VẬT CỦ KHOAI TÂY
+         * ============================================================================
+         */
+        function getStudentCirclePositions() {
+            const count = students.length;
+            if (count === 0) return [];
+
+            // Tâm vòng tròn chơi nằm phía trước cây bàng giữa sân
+            const centerX = width * 0.51;
+            const centerY = height * 0.73;
+
+            // Bán kính hình elip phối cảnh 2.5D trên mặt sân trường
+            const radiusX = Math.min(width * 0.36, 440);
+            const radiusY = Math.min(height * 0.19, 155);
+
+            return students.map((student, index) => {
+                // Bắt đầu từ góc dưới bên phải và đi ngược chiều kim đồng hồ
+                const angle = (index / count) * Math.PI * 2 + Math.PI * 0.15;
+                const x = centerX + Math.cos(angle) * radiusX;
+                const y = centerY + Math.sin(angle) * radiusY;
+
+                // Nhân vật đứng phía gần màn hình hơn (y lớn hơn) sẽ to hơn một chút tạo chiều sâu
+                const depthScale = 0.86 + ((y - (centerY - radiusY)) / (radiusY * 2)) * 0.24;
+                return {
+                    ...student,
+                    index,
+                    x,
+                    y,
+                    scale: depthScale
+                };
+            });
+        }
+
+        // Vẽ vòng sáng kết nối các bạn trên mặt sân
+        function drawPlayRing(ctx) {
+            if (students.length < 2) return;
+            const centerX = width * 0.51;
+            const centerY = height * 0.73;
+            const radiusX = Math.min(width * 0.36, 440);
+            const radiusY = Math.min(height * 0.19, 155);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 245, 200, 0.55)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([14, 10]);
+            ctx.lineDashOffset = -gameState.animTime * 25;
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ từng nhân vật học sinh có hình dạng củ khoai tây ngộ nghĩnh
+        function drawPotatoStudent(ctx, pos, isHoldingPotato, isWinner, time) {
+            ctx.save();
+            const { x, y, scale, name, colorIdx, accIdx, shapeSeed } = pos;
+            const palette = POTATO_PALETTES[colorIdx % POTATO_PALETTES.length];
+            const acc = ACCESSORIES[accIdx % ACCESSORIES.length];
+
+            // Nhún nhảy nhẹ theo nhịp thở hoặc phấn khích khi cầm khoai
+            const bounce = isWinner 
+                ? Math.abs(Math.sin(time * 12)) * 14 
+                : (isHoldingPotato ? Math.abs(Math.sin(time * 10)) * 8 : Math.sin(time * 3 + shapeSeed * 10) * 2.5);
+
+            ctx.translate(x, y - bounce);
+            ctx.scale(scale, scale);
+
+            // 1. Vầng hào quang tỏa sáng nếu đang cầm khoai hoặc bị gọi tên
+            if (isWinner || isHoldingPotato) {
+                const glowRadius = isWinner ? 68 + Math.sin(time * 10) * 6 : 54;
+                const glowGrad = ctx.createRadialGradient(0, -32, 10, 0, -32, glowRadius);
+                glowGrad.addColorStop(0, isWinner ? 'rgba(255, 215, 0, 0.9)' : 'rgba(255, 240, 150, 0.75)');
+                glowGrad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(0, -32, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Bóng đổ dưới chân trên mặt sân
+            ctx.fillStyle = 'rgba(45, 38, 30, 0.32)';
+            ctx.beginPath();
+            ctx.ellipse(0, 6 + bounce * 0.5, 26, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3. Đôi chân nhỏ xinh đi giày bata học sinh
+            ctx.strokeStyle = '#3B2313';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            // Chân trái
+            ctx.beginPath();
+            ctx.moveTo(-10, -8);
+            ctx.lineTo(-12, 4);
+            ctx.lineTo(-17, 4);
+            ctx.stroke();
+            // Chân phải
+            ctx.beginPath();
+            ctx.moveTo(10, -8);
+            ctx.lineTo(12, 4);
+            ctx.lineTo(17, 4);
+            ctx.stroke();
+
+            // 4. Tay trái & Tay phải (giơ lên hào hứng khi chuyền khoai)
+            const waveArm = isHoldingPotato || isWinner ? Math.sin(time * 14) * 0.4 - 0.5 : Math.sin(time * 3 + shapeSeed * 5) * 0.15;
+            // Tay trái
+            ctx.save();
+            ctx.translate(-22, -34);
+            ctx.rotate(waveArm);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-12, -8, -15, -14);
+            ctx.stroke();
+            ctx.restore();
+
+            // Tay phải
+            ctx.save();
+            ctx.translate(22, -34);
+            ctx.rotate(-waveArm);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(12, -8, 15, -14);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. THÂN HÌNH CỦ KHOAI TÂY ĐẶC TRƯNG (Hơi bầu bĩnh, đầu nhỏ hơn thân dưới một chút)
+            const topW = 21 + (shapeSeed - 0.5) * 4;
+            const botW = 26 + (0.5 - shapeSeed) * 4;
+            const bodyH = 62;
+
+            ctx.fillStyle = palette.body;
+            ctx.strokeStyle = '#4A2B13';
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(0, -bodyH);
+            ctx.bezierCurveTo(topW, -bodyH, botW, -bodyH * 0.45, botW, -20);
+            ctx.bezierCurveTo(botW, -4, -botW, -4, -botW, -20);
+            ctx.bezierCurveTo(-botW, -bodyH * 0.45, -topW, -bodyH, 0, -bodyH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mảng sáng bên trái tạo khối 2D mềm mại
+            ctx.fillStyle = palette.highlight;
+            ctx.beginPath();
+            ctx.ellipse(-10, -38, 5, 14, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Vẽ lại viền ngoài củ khoai sắc nét
+            ctx.stroke();
+
+            // Các đốm mắt khoai tây tự nhiên
+            ctx.fillStyle = palette.spot;
+            ctx.beginPath();
+            ctx.arc(-13, -18, 2.2, 0, Math.PI * 2);
+            ctx.arc(14, -24, 1.8, 0, Math.PI * 2);
+            ctx.arc(11, -48, 2.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 6. Phụ kiện học sinh (Khăn quàng đỏ / Nơ / Mũ)
+            if (acc === 'scarf' || acc === 'scarf_cap') {
+                ctx.fillStyle = '#E53E3E';
+                ctx.strokeStyle = '#742A2A';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-22, -26);
+                ctx.quadraticCurveTo(0, -18, 22, -26);
+                ctx.lineTo(19, -20);
+                ctx.lineTo(5, -15);
+                ctx.lineTo(9, -6);
+                ctx.lineTo(0, -11);
+                ctx.lineTo(-9, -6);
+                ctx.lineTo(-5, -15);
+                ctx.lineTo(-19, -20);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (acc === 'bow') {
+                ctx.fillStyle = '#805AD5';
+                ctx.strokeStyle = '#322659';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(0, -20);
+                ctx.lineTo(-9, -25);
+                ctx.lineTo(-9, -15);
+                ctx.closePath();
+                ctx.moveTo(0, -20);
+                ctx.lineTo(9, -25);
+                ctx.lineTo(9, -15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 7. Biểu cảm khuôn mặt hoạt hình dễ thương
+            // Hai má hồng
+            ctx.fillStyle = 'rgba(255, 105, 135, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(-12, -37, 4.5, 2.8, 0, 0, Math.PI * 2);
+            ctx.ellipse(12, -37, 4.5, 2.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#3B2313';
+            ctx.fillStyle = '#3B2313';
+            ctx.lineWidth = 2.2;
+
+            if (isWinner) {
+                // Mắt nhắm tít cười / giật mình > < khi khoai tách ra!
+                ctx.beginPath();
+                ctx.moveTo(-11, -45); ctx.lineTo(-6, -42); ctx.lineTo(-11, -39);
+                ctx.moveTo(11, -45); ctx.lineTo(6, -42); ctx.lineTo(11, -39);
+                ctx.stroke();
+
+                // Miệng há to ngạc nhiên
+                ctx.fillStyle = '#C53030';
+                ctx.beginPath();
+                ctx.ellipse(0, -33, 5, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // Đôi mắt tròn long lanh
+                ctx.beginPath();
+                ctx.arc(-8, -42, 2.8, 0, Math.PI * 2);
+                ctx.arc(8, -42, 2.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nụ cười xinh
+                ctx.beginPath();
+                if (isHoldingPotato) {
+                    ctx.arc(0, -36, 4.5, 0, Math.PI);
+                } else {
+                    ctx.arc(0, -37, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+                }
+                ctx.stroke();
+            }
+
+            // Kính cận dễ thương
+            if (acc === 'glasses') {
+                ctx.strokeStyle = '#2D3748';
+                ctx.lineWidth = 1.8;
+                ctx.strokeRect(-13, -46, 10, 8);
+                ctx.strokeRect(3, -46, 10, 8);
+                ctx.beginPath();
+                ctx.moveTo(-3, -42);
+                ctx.lineTo(3, -42);
+                ctx.stroke();
+            }
+
+            // Mũ lưỡi trai / Mũ tai bèo / Kẹp tóc trên đầu
+            if (acc === 'cap' || acc === 'scarf_cap') {
+                ctx.fillStyle = '#3182CE';
+                ctx.strokeStyle = '#2A4365';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, -56, 14, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+                // Lưỡi trai
+                ctx.fillStyle = '#E53E3E';
+                ctx.beginPath();
+                ctx.ellipse(9, -56, 12, 4, 0.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (acc === 'sunhat') {
+                ctx.fillStyle = '#ECC94B';
+                ctx.strokeStyle = '#744210';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, -56, 22, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, -57, 12, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+            } else if (acc === 'hairpin') {
+                ctx.fillStyle = '#F687B3';
+                ctx.beginPath();
+                ctx.arc(11, -55, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 8. BẢNG TÊN HỌC SINH RÕ NÉT PHÍA DƯỚI CHÂN
+            ctx.font = '800 14px "Nunito", sans-serif';
+            const textMetrics = ctx.measureText(name);
+            const tagW = Math.max(54, textMetrics.width + 18);
+            const tagH = 24;
+            const tagX = -tagW / 2;
+            const tagY = 14;
+
+            // Đổ bóng bảng tên
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            roundRect(ctx, tagX, tagY + 2, tagW, tagH, 8, true, false);
+
+            // Nền bảng tên (Vàng nổi bật nếu bị gọi tên, trắng kem nếu bình thường)
+            ctx.fillStyle = isWinner ? '#FFCA28' : '#FFFDF7';
+            ctx.strokeStyle = isWinner ? '#C0392B' : '#4E2A14';
+            ctx.lineWidth = isWinner ? 3 : 2.2;
+            roundRect(ctx, tagX, tagY, tagW, tagH, 8, true, true);
+
+            ctx.fillStyle = isWinner ? '#7B1810' : '#3B200D';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(name, 0, tagY + tagH / 2 + 1);
+
+            // Bong bóng thoại phía trên đầu nếu bị gọi tên!
+            if (isWinner) {
+                const bubbleText = `${name.toUpperCase()} BỊ GỌI TÊN!`;
+                ctx.font = '800 13px "Baloo 2", cursive';
+                const bw = Math.max(135, ctx.measureText(bubbleText).width + 22);
+                const bh = 32;
+                const bx = -bw / 2;
+                const by = -108;
+
+                ctx.fillStyle = '#FFFDF7';
+                ctx.strokeStyle = '#C0392B';
+                ctx.lineWidth = 3;
+                roundRect(ctx, bx, by, bw, bh, 12, true, true);
+
+                // Mũi nhọn bong bóng thoại
+                ctx.beginPath();
+                ctx.moveTo(-6, by + bh);
+                ctx.lineTo(0, by + bh + 9);
+                ctx.lineTo(6, by + bh);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#C0392B';
+                ctx.fillText(bubbleText, 0, by + bh / 2 + 1);
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 6. VẼ CỦ KHOAI TÂY NÓNG ĐANG CHUYỀN TAY & HIỆU ỨNG TÁCH ĐÔI
+         * ============================================================================
+         */
+        function drawHotPotato(ctx, positions, time) {
+            if (positions.length === 0) return;
+
+            let px, py, scale = 1;
+
+            if (gameState.status === 'IDLE') {
+                // Khi chưa bắt đầu, củ khoai lơ lửng nhún nhảy vui vẻ phía trên bạn đầu tiên
+                const holder = positions[0];
+                px = holder.x;
+                py = holder.y - 82 * holder.scale + Math.sin(time * 5) * 6;
+                scale = holder.scale;
+            } else if (gameState.status === 'PASSING') {
+                // Tính đường bay vòng cung parabol từ bạn hiện tại sang bạn kế tiếp
+                const from = positions[gameState.currentHolderIdx % positions.length];
+                const to = positions[gameState.nextHolderIdx % positions.length];
+                const t = gameState.passProgress;
+
+                px = from.x + (to.x - from.x) * t;
+                const linearY = (from.y - 52 * from.scale) + ((to.y - 52 * to.scale) - (from.y - 52 * to.scale)) * t;
+                const arcHeight = 55 + Math.hypot(to.x - from.x, to.y - from.y) * 0.15;
+                py = linearY - Math.sin(t * Math.PI) * arcHeight;
+                scale = from.scale + (to.scale - from.scale) * t;
+            } else if (gameState.status === 'CRACKED') {
+                // Khoai tách đôi ngay trên tay bạn bị gọi tên!
+                const winner = positions[gameState.currentHolderIdx % positions.length];
+                px = winner.x;
+                py = winner.y - 78 * winner.scale;
+                scale = winner.scale * 1.15;
+            }
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.scale(scale, scale);
+
+            // Vệt sáng đường bay của khoai
+            if (gameState.status === 'PASSING') {
+                ctx.fillStyle = 'rgba(255, 225, 100, 0.45)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (gameState.status !== 'CRACKED') {
+                // Củ khoai nguyên vẹn đang xoay tròn vui nhộn
+                const rot = gameState.status === 'PASSING' ? time * 12 : Math.sin(time * 4) * 0.25;
+                ctx.rotate(rot);
+
+                // Vẽ thân củ khoai nóng hổi
+                ctx.fillStyle = '#E09F3E';
+                ctx.strokeStyle = '#542E0E';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Đốm khoai
+                ctx.fillStyle = '#9E6224';
+                ctx.beginPath();
+                ctx.arc(-8, -4, 2, 0, Math.PI * 2);
+                ctx.arc(9, 4, 2.2, 0, Math.PI * 2);
+                ctx.arc(4, -7, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Khuôn mặt củ khoai nhí nhảnh
+                ctx.strokeStyle = '#3B200D';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-7, -3); ctx.lineTo(-4, -1); ctx.lineTo(-7, 1);
+                ctx.moveTo(7, -3); ctx.lineTo(4, -1); ctx.lineTo(7, 1);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(0, 2, 3.5, 0, Math.PI);
+                ctx.stroke();
+            } else {
+                // HIỆU ỨNG KHOAI TÁCH LÀM ĐÔI!
+                const splitOffset = Math.min(18, gameState.crackProgress * 22);
+                const splitAngle = Math.min(0.45, gameState.crackProgress * 0.55);
+
+                // Luồng ánh sáng vàng bùng nổ ở giữa vết tách
+                const burstGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
+                burstGrad.addColorStop(0, '#FFFFFF');
+                burstGrad.addColorStop(0.5, '#FFCA28');
+                burstGrad.addColorStop(1, 'rgba(255, 152, 0, 0)');
+                ctx.fillStyle = burstGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 42, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nửa củ khoai bên trái
+                ctx.save();
+                ctx.translate(-splitOffset, -4);
+                ctx.rotate(-splitAngle);
+                drawHalfPotato(ctx, true);
+                ctx.restore();
+
+                // Nửa củ khoai bên phải
+                ctx.save();
+                ctx.translate(splitOffset, -4);
+                ctx.rotate(splitAngle);
+                drawHalfPotato(ctx, false);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawHalfPotato(ctx, isLeft) {
+            ctx.fillStyle = '#E09F3E';
+            ctx.strokeStyle = '#542E0E';
+            ctx.lineWidth = 2.8;
+
+            ctx.beginPath();
+            if (isLeft) {
+                ctx.arc(0, 0, 19, Math.PI * 0.5, Math.PI * 1.5);
+                // Đường răng cưa chỗ tách
+                ctx.lineTo(4, -6);
+                ctx.lineTo(-3, 0);
+                ctx.lineTo(4, 6);
+                ctx.closePath();
+            } else {
+                ctx.arc(0, 0, 19, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.lineTo(-4, 6);
+                ctx.lineTo(3, 0);
+                ctx.lineTo(-4, -6);
+                ctx.closePath();
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            // Phần ruột khoai vàng kem bên trong vết tách
+            ctx.fillStyle = '#FFF3B0';
+            ctx.beginPath();
+            if (isLeft) {
+                ctx.ellipse(0, 0, 4, 15, 0, 0, Math.PI * 2);
+            } else {
+                ctx.ellipse(0, 0, 4, 15, 0, 0, Math.PI * 2);
+            }
+            ctx.fill();
+        }
+
+        // Hệ thống hạt hiệu ứng (tia sáng, pháo giấy khi khoai tách ra)
+        function spawnCrackParticles(x, y) {
+            const colors = ['#FFCA28', '#FF5722', '#4CAF50', '#29B6F6', '#FFF59D'];
+            for (let i = 0; i < 36; i++) {
+                const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+                const speed = 90 + Math.random() * 190;
+                gameState.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 60,
+                    size: 4 + Math.random() * 5,
+                    color: colors[i % colors.length],
+                    life: 1.0
+                });
+            }
+        }
+
+        function updateAndDrawParticles(ctx, dt) {
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 320 * dt; // Trọng lực rơi nhẹ
+                p.life -= dt * 1.1;
+
+                if (p.life <= 0) {
+                    gameState.particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Hàm tiện ích vẽ hình chữ nhật bo góc
+        function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        /**
+         * ============================================================================
+         * 7. VÒNG LẶP HOẠT HỌA CHÍNH & LOGIC CHUYỀN KHOAI
+         * ============================================================================
+         */
+        let lastTimestamp = 0;
+
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+            gameState.animTime += dt;
+
+            // Cập nhật logic chuyền khoai
+            if (gameState.status === 'PASSING' && students.length > 0) {
+                gameState.passProgress += dt / gameState.passDuration;
+
+                if (gameState.passProgress >= 1) {
+                    gameState.passProgress = 0;
+                    gameState.currentHolderIdx = gameState.nextHolderIdx;
+                    gameState.passesCompleted++;
+
+                    // Âm thanh cao dần khi sắp đến lúc khoai tách ra
+                    const progressRatio = gameState.passesCompleted / gameState.totalPassesTarget;
+                    sound.playPassSound(0.9 + progressRatio * 0.55);
+
+                    if (gameState.passesCompleted >= gameState.totalPassesTarget) {
+                        // ĐÃ ĐẾN LÚC KHOAI TÁCH RA!
+                        triggerPotatoCrack();
+                    } else {
+                        // Tiếp tục chuyền sang bạn kế tiếp
+                        gameState.nextHolderIdx = (gameState.currentHolderIdx + 1) % students.length;
+                        // Nhịp độ nhanh dần ở đoạn giữa và chậm lại hồi hộp ở 3 nhịp cuối
+                        const remaining = gameState.totalPassesTarget - gameState.passesCompleted;
+                        if (remaining <= 3) {
+                            gameState.passDuration = 0.36 + (4 - remaining) * 0.09;
+                        } else {
+                            gameState.passDuration = Math.max(0.14, 0.28 - progressRatio * 0.14);
+                        }
+                    }
+                }
+            } else if (gameState.status === 'CRACKED') {
+                gameState.crackProgress = Math.min(1, gameState.crackProgress + dt * 2.5);
+            }
+
+            // Vẽ toàn bộ khung hình
+            ctx.clearRect(0, 0, width, height);
+            drawVintageSchoolBackground(ctx, width, height, gameState.animTime);
+
+            if (students.length > 0) {
+                drawPlayRing(ctx);
+                const positions = getStudentCirclePositions();
+
+                // Sắp xếp theo tọa độ Y để bạn đứng phía trước không bị bạn phía sau đè lên
+                const sortedForRender = [...positions].sort((a, b) => a.y - b.y);
+
+                sortedForRender.forEach(pos => {
+                    const isHolder = (pos.index === gameState.currentHolderIdx);
+                    const isWinner = (gameState.status === 'CRACKED' && isHolder);
+                    drawPotatoStudent(ctx, pos, isHolder && gameState.status !== 'IDLE', isWinner, gameState.animTime);
+                });
+
+                drawHotPotato(ctx, positions, gameState.animTime);
+            } else {
+                // Thông báo giữa sân nếu chưa có học sinh nào
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 248, 231, 0.92)';
+                ctx.strokeStyle = '#6D4322';
+                ctx.lineWidth = 3;
+                const boxW = Math.min(360, width * 0.85);
+                roundRect(ctx, width / 2 - boxW / 2, height * 0.68, boxW, 64, 16, true, true);
+                ctx.fillStyle = '#4E2A14';
+                ctx.font = '800 16px "Nunito", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Chưa có bạn nào trong sân trường!', width / 2, height * 0.68 + 22);
+                ctx.font = '600 13px "Nunito", sans-serif';
+                ctx.fillText('Hãy nhập tên thủ công hoặc tải file Excel ở góc trái nhé!', width / 2, height * 0.68 + 44);
+                ctx.restore();
+            }
+
+            updateAndDrawParticles(ctx, dt);
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * ============================================================================
+         * 8. CÁC HÀM ĐIỀU KHIỂN TRÒ CHƠI & QUẢN LÝ DANH SÁCH / FILE EXCEL
+         * ============================================================================
+         */
+        function startGame() {
+            if (gameState.status === 'PASSING') return;
+
+            if (students.length < 2) {
+                showToast('⚠️ Cần ít nhất 2 học sinh để chuyền khoai nhé!');
+                return;
+            }
+
+            sound.init();
+            sound.playPassSound(1.0);
+
+            // Chọn ngẫu nhiên người bắt đầu và tổng số lượt chuyền ngẫu nhiên
+            gameState.status = 'PASSING';
+            gameState.currentHolderIdx = Math.floor(Math.random() * students.length);
+            gameState.nextHolderIdx = (gameState.currentHolderIdx + 1) % students.length;
+            gameState.passProgress = 0;
+            gameState.passesCompleted = 0;
+            gameState.crackProgress = 0;
+            gameState.passDuration = 0.28;
+
+            // Đảm bảo chuyền qua ít nhất 1.5 vòng và dừng ngẫu nhiên ở bất kỳ bạn nào
+            const randomStopOffset = Math.floor(Math.random() * students.length);
+            gameState.totalPassesTarget = students.length * 2 + randomStopOffset;
+
+            // Cập nhật giao diện nút
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.classList.remove('animate-pulse-slow');
+            document.getElementById('startBtnText').textContent = 'ĐANG CHUYỀN...';
+            document.getElementById('statusBadge').classList.remove('hidden');
+        }
+
+        function triggerPotatoCrack() {
+            gameState.status = 'CRACKED';
+            gameState.crackProgress = 0;
+            sound.playCrackAndWin();
+
+            const positions = getStudentCirclePositions();
+            const winnerPos = positions[gameState.currentHolderIdx % positions.length];
+            selectedWinnerId = winnerPos.id;
+
+            spawnCrackParticles(winnerPos.x, winnerPos.y - 75 * winnerPos.scale);
+
+            document.getElementById('statusBadge').classList.add('hidden');
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = false;
+            startBtn.classList.add('animate-pulse-slow');
+            document.getElementById('startBtnText').textContent = 'CHƠI LẠI';
+
+            // Hiển thị bảng chúc mừng sau 0.85 giây để người chơi kịp nhìn thấy khoai tách trên sân
+            setTimeout(() => {
+                if (gameState.status === 'CRACKED') {
+                    openWinnerModal(winnerPos);
+                }
+            }, 850);
+        }
+
+        function openWinnerModal(winnerPos) {
+            document.getElementById('winnerNameDisplay').textContent = winnerPos.name;
+            document.getElementById('winnerModal').classList.remove('hidden');
+
+            // Vẽ chân dung bạn khoai tây thắng cuộc vào canvas trong modal
+            const avatarCanvas = document.getElementById('winnerAvatarCanvas');
+            const aCtx = avatarCanvas.getContext('2d');
+            aCtx.clearRect(0, 0, 140, 140);
+
+            const demoPos = {
+                ...winnerPos,
+                x: 70,
+                y: 112,
+                scale: 1.25
+            };
+            drawPotatoStudent(aCtx, demoPos, true, false, 0);
+        }
+
+        function closeWinnerModal() {
+            sound.playClick();
+            document.getElementById('winnerModal').classList.add('hidden');
+            gameState.status = 'IDLE';
+            document.getElementById('startBtnText').textContent = 'BẮT ĐẦU';
+        }
+
+        function continueWithoutWinner() {
+            sound.playClick();
+            if (selectedWinnerId !== null) {
+                students = students.filter(s => s.id !== selectedWinnerId);
+                selectedWinnerId = null;
+                renderStudentList();
+            }
+            closeWinnerModal();
+            showToast('Đã cho bạn vừa gọi tên tạm nghỉ lượt này!');
+        }
+
+        // Render danh sách học sinh bên bảng điều khiển trái
+        function renderStudentList() {
+            const container = document.getElementById('studentListContainer');
+            document.getElementById('studentCount').textContent = students.length;
+
+            if (students.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-[#8E5426] py-8 font-bold">Danh sách trống.<br>Hãy thêm tên hoặc nhập file Excel!</div>`;
+                return;
+            }
+
+            container.innerHTML = students.map((st, idx) => {
+                const palette = POTATO_PALETTES[st.colorIdx % POTATO_PALETTES.length];
+                return `
+                    <div class="flex items-center justify-between bg-[#F7E7C6] hover:bg-[#F2DAAB] px-2.5 py-1 rounded-lg border border-[#D1AE79] text-xs sm:text-sm font-bold text-[#4E2A14]">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-4 h-4 rounded-full inline-block border border-[#4E2A14] shrink-0" style="background-color: ${palette.body};"></span>
+                            <span class="truncate">${idx + 1}. ${escapeHtml(st.name)}</span>
+                        </div>
+                        <button onclick="removeStudent(${st.id})" title="Xóa bạn này" class="text-red-700 hover:text-red-900 font-extrabold px-1.5 rounded">
+                            ✕
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addManualStudent() {
+            const input = document.getElementById('manualNameInput');
+            const rawName = input.value.trim();
+            if (!rawName) {
+                showToast('Vui lòng nhập tên học sinh!');
+                return;
+            }
+            if (students.length >= 36) {
+                showToast('Sân trường tối đa 36 bạn để đảm bảo hiển thị đẹp nhất!');
+                return;
+            }
+
+            sound.playClick();
+            students.push({
+                id: nextStudentId++,
+                name: rawName,
+                colorIdx: (nextStudentId - 1) % POTATO_PALETTES.length,
+                accIdx: (nextStudentId - 1) % ACCESSORIES.length,
+                shapeSeed: Math.random()
+            });
+
+            input.value = '';
+            renderStudentList();
+            const container = document.getElementById('studentListContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeStudent(id) {
+            if (gameState.status === 'PASSING') {
+                showToast('Đang chuyền khoai, vui lòng đợi khoai dừng nhé!');
+                return;
+            }
+            sound.playClick();
+            students = students.filter(s => s.id !== id);
+            gameState.currentHolderIdx = 0;
+            renderStudentList();
+        }
+
+        function clearAllStudents() {
+            if (gameState.status === 'PASSING') return;
+            sound.playClick();
+            students = [];
+            gameState.status = 'IDLE';
+            renderStudentList();
+            showToast('Đã xóa toàn bộ danh sách!');
+        }
+
+        function shufflePositions() {
+            if (gameState.status === 'PASSING' || students.length < 2) return;
+            sound.playClick();
+            for (let i = students.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [students[i], students[j]] = [students[j], students[i]];
+            }
+            renderStudentList();
+            showToast('🔄 Các bạn đã đổi chỗ ngồi trên sân!');
+        }
+
+        // Xử lý đọc file Excel (.xlsx, .xls, .csv) bằng thư viện SheetJS
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+
+                    // Chuyển sheet thành mảng 2 chiều
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    const importedNames = [];
+
+                    // Các từ khóa tiêu đề cột thường gặp để bỏ qua dòng tiêu đề
+                    const headerKeywords = ['tên', 'họ tên', 'họ và tên', 'name', 'stt', 'học sinh', 'danh sách'];
+
+                    rows.forEach((row, rowIndex) => {
+                        if (!row || row.length === 0) return;
+
+                        // Tìm ô chứa tên hợp lệ trong dòng (bỏ qua cột STT nếu cột 1 là số)
+                        let candidate = '';
+                        for (let c = 0; c < row.length; c++) {
+                            const cellVal = String(row[c] ?? '').trim();
+                            if (!cellVal) continue;
+                            // Nếu ô chỉ là số thứ tự (1, 2, 3...) thì kiểm tra cột kế tiếp
+                            if (/^\d+$/.test(cellVal)) continue;
+                            candidate = cellVal;
+                            break;
+                        }
+
+                        if (candidate) {
+                            const lower = candidate.toLowerCase();
+                            if (rowIndex === 0 && headerKeywords.some(k => lower === k || lower.includes('họ và tên'))) {
+                                return; // Bỏ qua dòng tiêu đề
+                            }
+                            importedNames.push(candidate.slice(0, 20));
+                        }
+                    });
+
+                    if (importedNames.length === 0) {
+                        showToast('❌ Không tìm thấy tên học sinh hợp lệ trong file Excel!');
+                        return;
+                    }
+
+                    // Giới hạn tối đa 36 bạn trên sân để giữ thẩm mỹ
+                    const limitedNames = importedNames.slice(0, 36);
+                    students = limitedNames.map((name, idx) => ({
+                        id: nextStudentId++,
+                        name,
+                        colorIdx: idx % POTATO_PALETTES.length,
+                        accIdx: idx % ACCESSORIES.length,
+                        shapeSeed: (idx * 0.37) % 1
+                    }));
+
+                    gameState.status = 'IDLE';
+                    gameState.currentHolderIdx = 0;
+                    renderStudentList();
+                    sound.playPassSound(1.2);
+                    showToast(`✅ Đã nhập thành công ${students.length} học sinh từ Excel!`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('❌ Lỗi đọc file Excel. Vui lòng kiểm tra định dạng .xlsx hoặc .csv!');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Tạo và tải xuống file Excel mẫu để giáo viên/người dùng dễ sử dụng
+        function downloadSampleExcel() {
+            sound.playClick();
+            const sampleData = [
+                ['STT', 'Họ và Tên'],
+                [1, 'Minh'],
+                [2, 'Lan'],
+                [3, 'Nam'],
+                [4, 'An'],
+                [5, 'Vinh'],
+                [6, 'Hoa'],
+                [7, 'Bình'],
+                [8, 'Vy'],
+                [9, 'Khánh'],
+                [10, 'Thảo']
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(sampleData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DanhSachHocSinh');
+            XLSX.writeFile(wb, 'Danh_Sach_Khoai_Toi_Day.xlsx');
+            showToast('📥 Đã tải xuống file Excel mẫu!');
+        }
+
+        function toggleSound() {
+            sound.enabled = !sound.enabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = sound.enabled ? '🔊' : '🔇';
+            if (sound.enabled) sound.playClick();
+        }
+
+        let isPanelCollapsed = false;
+        function togglePanel() {
+            isPanelCollapsed = !isPanelCollapsed;
+            const body = document.getElementById('panelBody');
+            const btn = document.getElementById('togglePanelBtn');
+            if (isPanelCollapsed) {
+                body.classList.add('hidden');
+                btn.textContent = '▼';
+            } else {
+                body.classList.remove('hidden');
+                btn.textContent = '▲';
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.onload = function() {
+            renderStudentList();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
